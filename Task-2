@@ -1,0 +1,78 @@
+# Analyze-a-phising-email-sample-
+phishing sample is a fake email or website created by attackers to steal sensitive information like usernames, passwords, or bank details. The attacker pretends to be a trusted organization to trick the victim.
+# Simple Phishing Email Analyzer
+# Beginner Friendly Version
+
+import re
+
+# 1. Load Email File
+with open("sample_email.txt", "r", encoding="utf-8") as file:
+    email_content = file.read()
+
+print("----- EMAIL CONTENT LOADED -----\n")
+
+# 2. Check Sender Email (Spoofing Check)
+sender_match = re.search(r"From: (.+)", email_content)
+if sender_match:
+    sender_email = sender_match.group(1)
+    print("Sender Email:", sender_email)
+    
+    if "@" in sender_email:
+        domain = sender_email.split("@")[1]
+        print("Sender Domain:", domain)
+        
+        # Example trusted domain (you can change this)
+        if "gmail.com" not in domain:
+            print("⚠ Suspicious Domain Detected (Possible Spoofing)")
+else:
+    print("Sender not found.")
+
+print("\n")
+
+# 3. Extract Links from Email
+links = re.findall(r"https?://\S+", email_content)
+
+print("Links Found:", links)
+
+for link in links:
+    if "https" not in link:
+        print("⚠ Insecure Link (Not HTTPS):", link)
+    if "@" in link or "-" in link:
+        print("⚠ Suspicious URL Pattern:", link)
+
+print("\n")
+
+# 4. Check for Urgent or Threatening Language (Social Engineering)
+urgent_words = ["urgent", "immediately", "verify", "suspend", "click now",
+                "password", "bank", "limited time", "account locked"]
+
+for word in urgent_words:
+    if word.lower() in email_content.lower():
+        print("⚠ Urgent/Threatening Language Detected:", word)
+
+print("\n")
+
+# 5. Basic Spelling/Grammar Check (Simple)
+common_mistakes = ["recieve", "updation", "immediatly", "verfication"]
+
+for mistake in common_mistakes:
+    if mistake in email_content.lower():
+        print("⚠ Possible Spelling Error Found:", mistake)
+
+print("\n")
+
+# 6. Header Analysis (Basic Check)
+if "Received:" in email_content:
+    print("Header Information Found - Check for mismatched IP addresses manually.")
+else:
+    print("⚠ No proper header found - Suspicious Email")
+
+print("\n")
+
+# 7. Final Summary
+print("----- PHISHING ANALYSIS SUMMARY -----")
+print("Check sender domain for spoofing.")
+print("Verify links before clicking.")
+print("Look for urgent or threatening language.")
+print("Check grammar mistakes.")
+print("Always verify sender authenticity before responding.")
